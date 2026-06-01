@@ -24,7 +24,7 @@ app.get("/user-vault/health", function (req, res) {
 });
 
 // Launch listening server on port 8081
-const server = app.listen(8080, function () {
+const server = app.listen(8081, function () {
   console.log("app listening on port 8080");
 });
 
