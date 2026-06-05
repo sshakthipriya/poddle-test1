@@ -2,6 +2,9 @@ revolte:
   version: "1.0"
   project: demo-projs
   appName: node-app
+  workflow:
+    developerWorkflow:
+      enabled: true
   env:
     qa:
       branch: main
