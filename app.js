@@ -129,3 +129,50 @@ wss.on("connection", (ws) => {
 //     res.status(500).send("Error downloading object");
 //   }
 // });
+app.get("/users", (req, res) => {
+  res.json({ users: [], message: "List users" });
+});
+
+app.get("/users/:id", (req, res) => {
+  res.json({ id: req.params.id, name: "demo user" });
+});
+
+app.post("/users", (req, res) => {
+  res.json({ success: true, message: "User created" });
+});
+
+app.post("/auth/login", (req, res) => {
+  res.json({ token: "fake-jwt-token" });
+});
+
+app.post("/auth/logout", (req, res) => {
+  res.json({ success: true });
+});
+
+
+app.get("/files/read", async (req, res) => {
+  const { path, offset, limit } = req.query;
+
+  res.json({
+    file: path,
+    offset,
+    limit,
+    message: "Would call readzip here"
+  });
+});
+
+
+app.get("/system/status", (req, res) => {
+  res.json({
+    uptime: process.uptime(),
+    memory: process.memoryUsage(),
+    status: "healthy"
+  });
+});
+
+app.get("/system/version", (req, res) => {
+  res.json({
+    version: "1.0.0",
+    env: process.env.NODE_ENV || "dev"
+  });
+});
