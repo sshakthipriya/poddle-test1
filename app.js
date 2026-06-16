@@ -9,6 +9,20 @@ import { WebSocketServer } from "ws";
 // import { promisify } from "util";
 
 let app = express();
+
+// Middleware to parse JSON bodies
+app.use(express.json());
+
+// Mock users database
+let users = [
+  { id: 1, name: "Alice Johnson", email: "alice@example.com", created_at: "2024-01-15T10:30:00Z" },
+  { id: 2, name: "Bob Smith", email: "bob@example.com", created_at: "2024-01-16T14:20:00Z" },
+  { id: 3, name: "Carol White", email: "carol@example.com", created_at: "2024-01-17T09:45:00Z" },
+  { id: 4, name: "David Brown", email: "david@example.com", created_at: "2024-01-18T16:15:00Z" },
+];
+
+let nextUserId = 5;
+
 // Define request response in root URL (/)
 app.get("/", function (req, res) {
   res.send("Dockerize the node app");
@@ -129,16 +143,53 @@ wss.on("connection", (ws) => {
 //     res.status(500).send("Error downloading object");
 //   }
 // });
+
+// CRUD endpoints for users
 app.get("/users", (req, res) => {
-  res.json({ users: [], message: "List users" });
+  res.json({ users, message: "List all users", count: users.length });
 });
 
 app.get("/users/:id", (req, res) => {
-  res.json({ id: req.params.id, name: "demo user" });
+  const user = users.find(u => u.id === parseInt(req.params.id));
+  if (!user) {
+    return res.status(404).json({ error: "User not found" });
+  }
+  res.json(user);
 });
 
 app.post("/users", (req, res) => {
-  res.json({ success: true, message: "User created" });
+  const { name, email } = req.body;
+  if (!name || !email) {
+    return res.status(400).json({ error: "Name and email are required" });
+  }
+  const newUser = {
+    id: nextUserId++,
+    name,
+    email,
+    created_at: new Date().toISOString()
+  };
+  users.push(newUser);
+  res.status(201).json({ success: true, user: newUser });
+});
+
+app.put("/users/:id", (req, res) => {
+  const user = users.find(u => u.id === parseInt(req.params.id));
+  if (!user) {
+    return res.status(404).json({ error: "User not found" });
+  }
+  const { name, email } = req.body;
+  if (name) user.name = name;
+  if (email) user.email = email;
+  res.json({ success: true, user });
+});
+
+app.delete("/users/:id", (req, res) => {
+  const index = users.findIndex(u => u.id === parseInt(req.params.id));
+  if (index === -1) {
+    return res.status(404).json({ error: "User not found" });
+  }
+  const deletedUser = users.splice(index, 1);
+  res.json({ success: true, message: "User deleted", user: deletedUser[0] });
 });
 
 app.post("/auth/login", (req, res) => {
